@@ -1,0 +1,4 @@
+2026-07-15 12:58:20.709 [INFO ] Initializing connection to 10.1.0.1
+2026-07-15 12:58:20.718 [INFO ] Session initialized.
+2026-07-15 13:05:32.678 [INFO ] Connecting to UniFi Gateway [10.1.7.253]
+2026-07-15 13:05:32.698 [INFO ] Authentication initialized for [10.1.7.253].

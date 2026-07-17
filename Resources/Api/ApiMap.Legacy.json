@@ -1,0 +1,48 @@
+{
+    "Authentication": {
+        "Login": "/api/auth/login",
+        "Logout": "/api/auth/logout"
+    },
+
+    "System": {
+        "Information": "/proxy/network/api/system",
+        "Status": "/proxy/network/api/stat/sysinfo",
+        "Health": "/proxy/network/api/stat/health",
+        "Settings": "/proxy/network/api/get/setting"
+    },
+
+    "Firewall": {
+        "Rules": "/proxy/network/api/s/default/rest/firewallrule",
+        "AddressGroups": "/proxy/network/api/s/default/rest/firewallgroup",
+        "PortGroups": "/proxy/network/api/s/default/rest/portconf"
+    },
+
+    "Network": {
+        "Networks": "/proxy/network/api/s/default/rest/networkconf",
+        "DHCP": "/proxy/network/api/s/default/rest/dhcpserver",
+        "DNS": "",
+        "StaticRoutes": ""
+    },
+
+    "VPN": {
+        "WireGuard": "/proxy/network/api/s/default/rest/wireguard",
+        "SiteMagic": "/proxy/network/api/s/default/rest/sitemagic",
+        "OpenVPN": "",
+        "IPSec": ""
+    },
+
+    "NAT": {
+
+    },
+
+    "Devices": {
+        "Gateways": "/proxy/network/api/s/default/stat/device",
+        "Switches": "/proxy/network/api/s/default/stat/device",
+        "AccessPoints": "/proxy/network/api/s/default/stat/device",
+        "Clients": "/proxy/network/api/s/default/stat/sta"
+    },
+
+    "Users": {
+        "Local": "/proxy/network/api/s/default/rest/user"
+    }
+}

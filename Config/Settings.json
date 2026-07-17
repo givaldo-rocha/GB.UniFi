@@ -1,0 +1,56 @@
+{
+    "Framework": {
+        "Name": "GB.Unifi",
+        "Version": "1.0.0",
+        "Edition": "Enterprise",
+        "Author": "Grupo Brandão",
+        "PowerShell": "7.0"
+    },
+
+    "Api": {
+        "DefaultProfile": "9",
+        "Timeout": 30,
+        "IgnoreCertificate": true,
+        "RetryCount": 3,
+        "RetryInterval": 2,
+        "UserAgent": "GB.Unifi/1.0"
+    },
+
+    "Logging": {
+        "Enabled": true,
+        "Console": true,
+        "Level": "INFO",
+        "Path": "Logs",
+        "MaxFileSizeMB": 20,
+        "RetentionDays": 90
+    },
+
+    "Reports": {
+        "Enabled": true,
+        "Path": "Reports",
+        "ExportJson": true,
+        "ExportHtml": true,
+        "ExportCsv": false,
+        "ExportXml": false
+    },
+
+    "Discovery": {
+        "ResolveHostnames": true,
+        "CollectStatistics": true,
+        "CollectTopology": true,
+        "CollectClients": false
+    },
+
+    "Security": {
+        "ValidateCertificates": false,
+        "StoreCredentials": false,
+        "MaskSensitiveData": true
+    },
+
+    "Diagnostics": {
+        "Enabled": true,
+        "CollectExecutionTime": true,
+        "CollectApiStatistics": true,
+        "VerboseHttp": false
+    }
+}

@@ -6,24 +6,29 @@
     # Version
     ModuleVersion = '0.1.0'
 
-    # GUID (gere apenas uma vez e nunca altere)
+    # N√ÉO ALTERE O GUID EXISTENTE
     GUID = 'A9D3B4B2-5F5E-4D3D-8D17-9A6B5B84A001'
 
-    Author = 'Grupo Brand„o'
-    CompanyName = 'Grupo Brand„o'
-    Copyright = '(c) Grupo Brand„o. Todos os direitos reservados.'
+    Author = 'Grupo Brand√£o'
+
+    CompanyName = 'Grupo Brand√£o'
+
+    Copyright = '(c) Grupo Brand√£o. Todos os direitos reservados.'
 
     Description = 'Enterprise PowerShell Module for UniFi Infrastructure Management'
 
-    PowerShellVersion = '5.1'
+    # Requer PowerShell 7 ou superior
+    PowerShellVersion = '7.0'
+
+    CompatiblePSEditions = @(
+        'Core'
+    )
 
     ProcessorArchitecture = 'None'
 
     FunctionsToExport = @(
-        'Connect-GBUniFi',
-        'Disconnect-GBUniFi',
-        'Get-GBSystem',
-        'Start-GBDiscovery'
+        'Connect-GBUniFi'
+        'Get-GBSystem'
     )
 
     CmdletsToExport = @()
@@ -33,18 +38,25 @@
     AliasesToExport = @()
 
     PrivateData = @{
+
         PSData = @{
+
             Tags = @(
-                'UniFi',
-                'Enterprise',
-                'Firewall',
-                'Network',
+                'UniFi'
                 'PowerShell'
+                'Enterprise'
+                'Firewall'
+                'Network'
             )
 
             ProjectUri = ''
+
             LicenseUri = ''
+
+            ReleaseNotes = 'Initial architecture'
+
         }
+
     }
 
 }
