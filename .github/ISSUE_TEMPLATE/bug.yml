@@ -1,0 +1,183 @@
+name: Bug Report
+description: Report an error, unexpected behavior, or regression in GB.Unifi.
+title: "[BUG] "
+labels:
+  - bug
+  - "priority:medium"
+assignees:
+  - givaldo-rocha
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a problem in GB.Unifi.
+
+        Do not include passwords, API tokens, cookies, private keys, certificates,
+        production credentials, or other sensitive information.
+
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+      description: Provide a concise description of the problem.
+      placeholder: "Example: Connect-GBUniFi fails when the gateway uses UniFi OS 5.1.19."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Select the component where the problem occurs.
+      options:
+        - Core
+        - Authentication
+        - HTTP Client
+        - Session
+        - Configuration
+        - Resources
+        - Builders
+        - Providers
+        - Discovery
+        - Firewall
+        - Network
+        - VPN
+        - Reporting
+        - Tests
+        - Documentation
+        - Build or CI
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: module_version
+    attributes:
+      label: GB.Unifi Version
+      description: Inform the module version, release, branch, or commit.
+      placeholder: "Example: v0.1.0-foundation or commit 9b82ddb."
+    validations:
+      required: true
+
+  - type: input
+    id: powershell_version
+    attributes:
+      label: PowerShell Version
+      description: Run $PSVersionTable.PSVersion and provide the result.
+      placeholder: "Example: 7.7.2"
+    validations:
+      required: true
+
+  - type: input
+    id: operating_system
+    attributes:
+      label: Operating System
+      description: Inform the operating system and version.
+      placeholder: "Example: Windows 11 24H2 or Windows Server 2025."
+    validations:
+      required: true
+
+  - type: input
+    id: unifi_os_version
+    attributes:
+      label: UniFi OS Version
+      description: Inform the UniFi OS version when applicable.
+      placeholder: "Example: 5.1.19"
+
+  - type: input
+    id: unifi_network_version
+    attributes:
+      label: UniFi Network Version
+      description: Inform the UniFi Network application version when applicable.
+      placeholder: "Example: 10.5.54"
+
+  - type: dropdown
+    id: gateway_model
+    attributes:
+      label: Gateway Model
+      description: Select the relevant gateway model.
+      options:
+        - Enterprise Fortress Gateway
+        - UDM Pro
+        - UDM Pro Max
+        - UDM SE
+        - UCG
+        - UX7
+        - UXG
+        - UDR
+        - Other
+        - Not applicable
+
+  - type: textarea
+    id: prerequisites
+    attributes:
+      label: Preconditions
+      description: Describe the configuration or conditions required to reproduce the issue.
+      placeholder: |
+        - Module imported from the develop branch
+        - Connected to an EFG
+        - Authentication completed successfully
+
+  - type: textarea
+    id: reproduction_steps
+    attributes:
+      label: Steps to Reproduce
+      description: Provide complete and ordered reproduction steps.
+      placeholder: |
+        1. Import the GB.Unifi module.
+        2. Run Connect-GBUniFi.
+        3. Run Get-GBSystem.
+        4. Observe the error.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_behavior
+    attributes:
+      label: Expected Behavior
+      description: Describe what should have happened.
+      placeholder: The command should return the gateway system information.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual_behavior
+    attributes:
+      label: Actual Behavior
+      description: Describe what actually happened.
+      placeholder: The command returned an authentication or endpoint resolution error.
+    validations:
+      required: true
+
+  - type: textarea
+    id: error_output
+    attributes:
+      label: Error Output
+      description: Paste sanitized console output, stack traces, or logs.
+      render: shell
+      placeholder: Paste the sanitized error output here.
+
+  - type: textarea
+    id: additional_context
+    attributes:
+      label: Additional Context
+      description: Add any other relevant information, screenshots, or observations.
+
+  - type: checkboxes
+    id: security_confirmation
+    attributes:
+      label: Security Confirmation
+      options:
+        - label: I confirm that this report contains no passwords, tokens, cookies, private keys, certificates, or confidential production data.
+          required: true
+
+  - type: checkboxes
+    id: validation
+    attributes:
+      label: Validation
+      options:
+        - label: I searched existing Issues and did not find a duplicate.
+          required: true
+        - label: I tested with the latest available GB.Unifi code when possible.
+          required: true

@@ -1,0 +1,179 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches:
+      - develop
+      - main
+      - "feature/**"
+      - "release/**"
+
+  pull_request:
+    branches:
+      - develop
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+
+  validate:
+
+    name: Validate GB.Unifi
+
+    runs-on: windows-latest
+
+    steps:
+
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Setup PowerShell
+        shell: pwsh
+        run: |
+          $PSVersionTable
+
+      - name: Validate Repository Structure
+        shell: pwsh
+        run: |
+
+          $RequiredFolders = @(
+              'Classes'
+              'Config'
+              'Docs'
+              'Private'
+              'Public'
+              'Resources'
+              'Tests'
+          )
+
+          foreach ($Folder in $RequiredFolders) {
+
+              if (-not (Test-Path $Folder)) {
+
+                  throw "Missing folder: $Folder"
+
+              }
+
+          }
+
+          Write-Host "Repository structure OK."
+
+      - name: Validate Module Manifest
+        shell: pwsh
+        run: |
+
+          Test-ModuleManifest .\GB.Unifi.psd1
+
+      - name: Validate PowerShell Syntax
+        shell: pwsh
+        run: |
+
+          $Errors = @()
+
+          Get-ChildItem -Recurse `
+                        -Include *.ps1,*.psm1 |
+          ForEach-Object {
+
+              $null = $null
+
+              $Tokens = $null
+
+              $ParseErrors = $null
+
+              [System.Management.Automation.Language.Parser]::ParseFile(
+                  $_.FullName,
+                  [ref]$Tokens,
+                  [ref]$ParseErrors
+              ) | Out-Null
+
+              if ($ParseErrors.Count -gt 0) {
+
+                  $Errors += $ParseErrors
+
+              }
+
+          }
+
+          if ($Errors.Count -gt 0) {
+
+              $Errors
+
+              throw "PowerShell syntax errors detected."
+
+          }
+
+          Write-Host "PowerShell syntax OK."
+
+      - name: Validate JSON Files
+        shell: pwsh
+        run: |
+
+          Get-ChildItem `
+              -Recurse `
+              -Filter *.json |
+          ForEach-Object {
+
+              Get-Content $_.FullName -Raw |
+                  ConvertFrom-Json |
+                  Out-Null
+
+          }
+
+          Write-Host "JSON validation OK."
+
+      - name: Install Required Modules
+        shell: pwsh
+        run: |
+          Set-PSRepository PSGallery -InstallationPolicy Trusted
+
+          Install-Module powershell-yaml `
+            -Scope CurrentUser `
+            -Force `
+            -ErrorAction Stop
+
+      - name: Validate YAML Files
+        shell: pwsh
+        run: |
+
+          Import-Module powershell-yaml
+
+          Get-ChildItem `
+              -Recurse `
+              -Include *.yml,*.yaml |
+          ForEach-Object {
+
+              Get-Content $_.FullName -Raw |
+                  ConvertFrom-Yaml |
+                  Out-Null
+
+          }
+
+          Write-Host "YAML validation OK."
+
+      - name: Import Module
+        shell: pwsh
+        run: |
+
+          Import-Module .\GB.Unifi.psd1 -Force
+
+          Get-Module GB.Unifi
+
+      - name: List Exported Commands
+        shell: pwsh
+        run: |
+
+          Get-Command `
+              -Module GB.Unifi |
+          Sort-Object Name |
+          Format-Table `
+              Name,
+              CommandType
+
+      - name: Finished
+        shell: pwsh
+        run: |
+
+          Write-Host ""
+          Write-Host "GB.Unifi validation completed successfully."

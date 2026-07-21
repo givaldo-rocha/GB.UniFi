@@ -1,0 +1,89 @@
+name: Documentation Validation
+
+on:
+  push:
+    branches:
+      - develop
+      - main
+      - "feature/**"
+      - "release/**"
+
+    paths:
+      - "**/*.md"
+      - ".github/workflows/docs.yml"
+
+  pull_request:
+    branches:
+      - develop
+      - main
+
+    paths:
+      - "**/*.md"
+      - ".github/workflows/docs.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-documentation:
+    name: Validate Markdown Documentation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Display Environment
+        shell: bash
+        run: |
+          echo "Runner OS: $RUNNER_OS"
+          node --version
+          npm --version
+
+      - name: Install Markdown Tools
+        shell: bash
+        run: |
+          npm install --global \
+            markdownlint-cli2 \
+            markdown-link-check
+
+      - name: Validate Markdown Formatting
+        shell: bash
+        run: |
+          markdownlint-cli2 \
+            "**/*.md" \
+            "#node_modules"
+
+      - name: Validate Markdown Links
+        shell: bash
+        run: |
+          set -e
+
+          mapfile -t markdown_files < <(
+            find . \
+              -type f \
+              -name "*.md" \
+              -not -path "./.git/*" \
+              -not -path "./node_modules/*"
+          )
+
+          if [ "${#markdown_files[@]}" -eq 0 ]; then
+            echo "No Markdown files found."
+            exit 0
+          fi
+
+          for file in "${markdown_files[@]}"; do
+            echo "Checking links in: $file"
+            markdown-link-check "$file" \
+              --quiet
+          done
+
+      - name: Documentation Validation Completed
+        shell: bash
+        run: |
+          echo
+          echo "GB.Unifi documentation validation completed successfully."

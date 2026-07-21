@@ -1,0 +1,326 @@
+name: Security Validation
+
+on:
+  push:
+    branches:
+      - develop
+      - main
+      - "feature/**"
+      - "release/**"
+
+  pull_request:
+    branches:
+      - develop
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secret-scan:
+    name: Scan Repository for Secrets
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Scan Git History with Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  sensitive-files:
+    name: Validate Sensitive Files
+    runs-on: windows-latest
+
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Detect Prohibited File Types
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $ProhibitedExtensions = @(
+              '.pfx'
+              '.p12'
+              '.pem'
+              '.key'
+              '.cer'
+              '.crt'
+              '.der'
+              '.jks'
+              '.kdbx'
+          )
+
+          $ExcludedDirectories = @(
+              '.git'
+              'Build'
+              'Artifacts'
+              'Output'
+              'Reports'
+              'Logs'
+          )
+
+          $ProhibitedFiles = @(
+              Get-ChildItem `
+                -Path $PWD `
+                -Recurse `
+                -File |
+              Where-Object {
+                  $File = $_
+
+                  $IsExcluded = $false
+
+                  foreach ($Directory in $ExcludedDirectories) {
+                      if (
+                          $File.FullName -match
+                          "[\\/]" +
+                          [regex]::Escape($Directory) +
+                          "([\\/]|$)"
+                      ) {
+                          $IsExcluded = $true
+                          break
+                      }
+                  }
+
+                  (
+                      -not $IsExcluded
+                  ) -and (
+                      $ProhibitedExtensions -contains
+                      $File.Extension.ToLowerInvariant()
+                  )
+              }
+          )
+
+          if ($ProhibitedFiles.Count -gt 0) {
+              Write-Host ''
+              Write-Host 'Prohibited sensitive files detected:'
+
+              $ProhibitedFiles |
+                Select-Object `
+                  FullName,
+                  Length |
+                Format-Table `
+                  -AutoSize
+
+              throw 'Sensitive certificate or private-key files must not be committed.'
+          }
+
+          Write-Host 'No prohibited sensitive file types were detected.'
+
+      - name: Detect Sensitive File Names
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $SensitiveFileNames = @(
+              '.env'
+              '.env.local'
+              '.env.production'
+              'credentials.json'
+              'credential.json'
+              'credentials.xml'
+              'secrets.json'
+              'secret.json'
+              'passwords.txt'
+              'id_rsa'
+              'id_ed25519'
+          )
+
+          $SensitiveFiles = @(
+              Get-ChildItem `
+                -Path $PWD `
+                -Recurse `
+                -File |
+              Where-Object {
+                  $SensitiveFileNames -contains
+                  $_.Name.ToLowerInvariant()
+              } |
+              Where-Object {
+                  $_.FullName -notmatch '[\\/]\.git[\\/]'
+              }
+          )
+
+          if ($SensitiveFiles.Count -gt 0) {
+              Write-Host ''
+              Write-Host 'Sensitive file names detected:'
+
+              $SensitiveFiles |
+                Select-Object `
+                  FullName,
+                  Length |
+                Format-Table `
+                  -AutoSize
+
+              throw 'Files with sensitive names must not be committed.'
+          }
+
+          Write-Host 'No sensitive file names were detected.'
+
+      - name: Detect Private Key Headers
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $PrivateKeyPatterns = @(
+              '-----BEGIN PRIVATE KEY-----'
+              '-----BEGIN RSA PRIVATE KEY-----'
+              '-----BEGIN EC PRIVATE KEY-----'
+              '-----BEGIN OPENSSH PRIVATE KEY-----'
+              '-----BEGIN ENCRYPTED PRIVATE KEY-----'
+          )
+
+          $TextExtensions = @(
+              '.ps1'
+              '.psm1'
+              '.psd1'
+              '.json'
+              '.yml'
+              '.yaml'
+              '.xml'
+              '.config'
+              '.ini'
+              '.txt'
+              '.md'
+          )
+
+          $Matches = [System.Collections.Generic.List[object]]::new()
+
+          $Files = Get-ChildItem `
+            -Path $PWD `
+            -Recurse `
+            -File |
+          Where-Object {
+              $TextExtensions -contains
+              $_.Extension.ToLowerInvariant()
+          } |
+          Where-Object {
+              $_.FullName -notmatch
+              '[\\/](\.git|Build|Artifacts|Output|Reports|Logs)[\\/]'
+          }
+
+          foreach ($File in $Files) {
+              foreach ($Pattern in $PrivateKeyPatterns) {
+                  $FileMatches = Select-String `
+                    -LiteralPath $File.FullName `
+                    -SimpleMatch `
+                    -Pattern $Pattern `
+                    -ErrorAction SilentlyContinue
+
+                  foreach ($Match in $FileMatches) {
+                      $Matches.Add(
+                          [pscustomobject]@{
+                              File    = $File.FullName
+                              Line    = $Match.LineNumber
+                              Pattern = $Pattern
+                          }
+                      )
+                  }
+              }
+          }
+
+          if ($Matches.Count -gt 0) {
+              $Matches |
+                Format-Table `
+                  File,
+                  Line,
+                  Pattern `
+                  -AutoSize `
+                  -Wrap
+
+              throw 'Private-key content was detected in the repository.'
+          }
+
+          Write-Host 'No private-key headers were detected.'
+
+      - name: Detect Common Credential Assignments
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $CredentialPatterns = @(
+              '(?i)\bpassword\s*[:=]\s*["''][^"'']+["'']'
+              '(?i)\bpasswd\s*[:=]\s*["''][^"'']+["'']'
+              '(?i)\bapi[_-]?key\s*[:=]\s*["''][^"'']+["'']'
+              '(?i)\baccess[_-]?token\s*[:=]\s*["''][^"'']+["'']'
+              '(?i)\bclient[_-]?secret\s*[:=]\s*["''][^"'']+["'']'
+          )
+
+          $TextExtensions = @(
+              '.ps1'
+              '.psm1'
+              '.psd1'
+              '.json'
+              '.yml'
+              '.yaml'
+              '.xml'
+              '.config'
+              '.ini'
+          )
+
+          $Findings = [System.Collections.Generic.List[object]]::new()
+
+          $Files = Get-ChildItem `
+            -Path $PWD `
+            -Recurse `
+            -File |
+          Where-Object {
+              $TextExtensions -contains
+              $_.Extension.ToLowerInvariant()
+          } |
+          Where-Object {
+              $_.FullName -notmatch
+              '[\\/](\.git|Build|Artifacts|Output|Reports|Logs)[\\/]'
+          }
+
+          foreach ($File in $Files) {
+              foreach ($Pattern in $CredentialPatterns) {
+                  $Matches = Select-String `
+                    -LiteralPath $File.FullName `
+                    -Pattern $Pattern `
+                    -ErrorAction SilentlyContinue
+
+                  foreach ($Match in $Matches) {
+                      $Findings.Add(
+                          [pscustomobject]@{
+                              File = $File.FullName
+                              Line = $Match.LineNumber
+                              Rule = $Pattern
+                          }
+                      )
+                  }
+              }
+          }
+
+          if ($Findings.Count -gt 0) {
+              Write-Host ''
+              Write-Host 'Possible hard-coded credentials detected:'
+
+              $Findings |
+                Format-Table `
+                  File,
+                  Line,
+                  Rule `
+                  -AutoSize `
+                  -Wrap
+
+              throw 'Review and remove possible hard-coded credentials.'
+          }
+
+          Write-Host 'No common hard-coded credential assignments were detected.'
+
+      - name: Security Validation Completed
+        run: |
+          Write-Host ''
+          Write-Host 'GB.Unifi security validation completed successfully.'

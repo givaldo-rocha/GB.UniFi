@@ -1,0 +1,409 @@
+name: Release GB.Unifi
+
+on:
+  push:
+    tags:
+      - "v*"
+
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Publish a GitHub Release"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and Publish GB.Unifi
+    runs-on: windows-latest
+
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Display Build Environment
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          Write-Host 'PowerShell environment:'
+          $PSVersionTable | Format-Table -AutoSize
+
+          Write-Host ''
+          Write-Host "Repository : $env:GITHUB_REPOSITORY"
+          Write-Host "Reference  : $env:GITHUB_REF"
+          Write-Host "Commit     : $env:GITHUB_SHA"
+
+      - name: Determine Release Version
+        id: version
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $ManifestPath = Join-Path $PWD 'GB.Unifi.psd1'
+
+          $Manifest = Test-ModuleManifest `
+            -Path $ManifestPath `
+            -ErrorAction Stop
+
+          $ModuleVersion = $Manifest.Version.ToString()
+
+          if ($env:GITHUB_REF -like 'refs/tags/*') {
+              $ReleaseTag = $env:GITHUB_REF_NAME
+          }
+          else {
+              $ReleaseTag = "v$ModuleVersion"
+          }
+
+          $NormalizedTagVersion = $ReleaseTag -replace '^v', ''
+          $NormalizedTagVersion = $NormalizedTagVersion -replace '-.*$', ''
+
+          if ($NormalizedTagVersion -ne $ModuleVersion) {
+              throw @"
+          Release version mismatch.
+
+          Manifest version : $ModuleVersion
+          Release tag      : $ReleaseTag
+          Tag version      : $NormalizedTagVersion
+          "@
+          }
+
+          Write-Host "Module version : $ModuleVersion"
+          Write-Host "Release tag    : $ReleaseTag"
+
+          "module_version=$ModuleVersion" |
+            Out-File `
+              -FilePath $env:GITHUB_OUTPUT `
+              -Encoding utf8 `
+              -Append
+
+          "release_tag=$ReleaseTag" |
+            Out-File `
+              -FilePath $env:GITHUB_OUTPUT `
+              -Encoding utf8 `
+              -Append
+
+      - name: Validate Module Manifest
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $Manifest = Test-ModuleManifest `
+            -Path .\GB.Unifi.psd1 `
+            -ErrorAction Stop
+
+          Write-Host "Module name        : $($Manifest.Name)"
+          Write-Host "Module version     : $($Manifest.Version)"
+          Write-Host "Module type        : $($Manifest.ModuleType)"
+          Write-Host "Exported commands  : $($Manifest.ExportedCommands.Count)"
+
+      - name: Validate PowerShell Syntax
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $ParseFailures = [System.Collections.Generic.List[object]]::new()
+
+          $PowerShellFiles = @(
+              Get-ChildItem `
+                -Path $PWD `
+                -Recurse `
+                -File `
+                -Include '*.ps1', '*.psm1', '*.psd1' |
+              Where-Object {
+                  $_.FullName -notmatch '[\\/]\.git[\\/]'
+              }
+          )
+
+          foreach ($File in $PowerShellFiles) {
+              $Tokens = $null
+              $ParseErrors = $null
+
+              [System.Management.Automation.Language.Parser]::ParseFile(
+                  $File.FullName,
+                  [ref] $Tokens,
+                  [ref] $ParseErrors
+              ) | Out-Null
+
+              foreach ($ParseError in $ParseErrors) {
+                  $ParseFailures.Add(
+                      [pscustomobject]@{
+                          File    = $File.FullName
+                          Line    = $ParseError.Extent.StartLineNumber
+                          Column  = $ParseError.Extent.StartColumnNumber
+                          Message = $ParseError.Message
+                      }
+                  )
+              }
+          }
+
+          if ($ParseFailures.Count -gt 0) {
+              $ParseFailures |
+                Format-Table `
+                  File,
+                  Line,
+                  Column,
+                  Message `
+                  -AutoSize `
+                  -Wrap
+
+              throw "PowerShell syntax validation failed."
+          }
+
+          Write-Host "PowerShell syntax validation completed successfully."
+
+      - name: Import Module
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          Import-Module `
+            -Name .\GB.Unifi.psd1 `
+            -Force `
+            -ErrorAction Stop
+
+          $Module = Get-Module `
+            -Name GB.Unifi `
+            -ErrorAction Stop
+
+          Write-Host "Imported module : $($Module.Name)"
+          Write-Host "Module version  : $($Module.Version)"
+
+          Get-Command `
+            -Module GB.Unifi `
+            -ErrorAction Stop |
+          Sort-Object Name |
+          Format-Table `
+            Name,
+            CommandType `
+            -AutoSize
+
+      - name: Build Release Package
+        id: package
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $ModuleVersion = '${{ steps.version.outputs.module_version }}'
+          $BuildRoot = Join-Path $PWD 'Build'
+          $PackageRoot = Join-Path $BuildRoot 'GB.Unifi'
+          $ArtifactName = "GB.Unifi-$ModuleVersion.zip"
+          $ArtifactPath = Join-Path $BuildRoot $ArtifactName
+
+          if (Test-Path $BuildRoot) {
+              Remove-Item `
+                -Path $BuildRoot `
+                -Recurse `
+                -Force
+          }
+
+          New-Item `
+            -Path $PackageRoot `
+            -ItemType Directory `
+            -Force |
+          Out-Null
+
+          $ReleaseItems = @(
+              'Classes'
+              'Config'
+              'Docs'
+              'Private'
+              'Public'
+              'Resources'
+              'CHANGELOG.md'
+              'GB.Unifi.psd1'
+              'GB.Unifi.psm1'
+              'LICENSE.md'
+              'README.md'
+              'SUPPORT.md'
+          )
+
+          foreach ($Item in $ReleaseItems) {
+              $SourcePath = Join-Path $PWD $Item
+
+              if (-not (Test-Path -LiteralPath $SourcePath)) {
+                  Write-Warning "Release item not found: $Item"
+                  continue
+              }
+
+              Copy-Item `
+                -LiteralPath $SourcePath `
+                -Destination $PackageRoot `
+                -Recurse `
+                -Force
+          }
+
+          Compress-Archive `
+            -Path $PackageRoot `
+            -DestinationPath $ArtifactPath `
+            -CompressionLevel Optimal `
+            -Force
+
+          if (-not (Test-Path -LiteralPath $ArtifactPath)) {
+              throw "Release package was not created."
+          }
+
+          $Artifact = Get-Item `
+            -LiteralPath $ArtifactPath
+
+          Write-Host "Artifact name : $($Artifact.Name)"
+          Write-Host "Artifact path : $($Artifact.FullName)"
+          Write-Host "Artifact size : $($Artifact.Length) bytes"
+
+          "artifact_name=$ArtifactName" |
+            Out-File `
+              -FilePath $env:GITHUB_OUTPUT `
+              -Encoding utf8 `
+              -Append
+
+          "artifact_path=$ArtifactPath" |
+            Out-File `
+              -FilePath $env:GITHUB_OUTPUT `
+              -Encoding utf8 `
+              -Append
+
+      - name: Validate Release Package
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $ArtifactPath = '${{ steps.package.outputs.artifact_path }}'
+          $ValidationRoot = Join-Path $PWD 'PackageValidation'
+
+          if (Test-Path $ValidationRoot) {
+              Remove-Item `
+                -Path $ValidationRoot `
+                -Recurse `
+                -Force
+          }
+
+          Expand-Archive `
+            -LiteralPath $ArtifactPath `
+            -DestinationPath $ValidationRoot `
+            -Force
+
+          $PackagedManifest = Join-Path `
+            $ValidationRoot `
+            'GB.Unifi\GB.Unifi.psd1'
+
+          if (-not (Test-Path -LiteralPath $PackagedManifest)) {
+              throw "Packaged module manifest was not found."
+          }
+
+          Test-ModuleManifest `
+            -Path $PackagedManifest `
+            -ErrorAction Stop |
+          Out-Null
+
+          Import-Module `
+            -Name $PackagedManifest `
+            -Force `
+            -ErrorAction Stop
+
+          $Commands = @(
+              Get-Command `
+                -Module GB.Unifi `
+                -ErrorAction Stop
+          )
+
+          if ($Commands.Count -eq 0) {
+              throw "Packaged module does not export commands."
+          }
+
+          Write-Host "Packaged module validated successfully."
+          Write-Host "Exported commands: $($Commands.Count)"
+
+      - name: Generate SHA256 Checksum
+        id: checksum
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $ArtifactPath = '${{ steps.package.outputs.artifact_path }}'
+          $ChecksumPath = "$ArtifactPath.sha256"
+
+          $Hash = Get-FileHash `
+            -LiteralPath $ArtifactPath `
+            -Algorithm SHA256
+
+          "$($Hash.Hash)  $([System.IO.Path]::GetFileName($ArtifactPath))" |
+            Set-Content `
+              -LiteralPath $ChecksumPath `
+              -Encoding utf8
+
+          Write-Host "SHA256: $($Hash.Hash)"
+
+          "checksum_path=$ChecksumPath" |
+            Out-File `
+              -FilePath $env:GITHUB_OUTPUT `
+              -Encoding utf8 `
+              -Append
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: GB.Unifi-${{ steps.version.outputs.module_version }}
+          path: |
+            ${{ steps.package.outputs.artifact_path }}
+            ${{ steps.checksum.outputs.checksum_path }}
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+
+      - name: Publish GitHub Release
+        if: >
+          startsWith(github.ref, 'refs/tags/') ||
+          inputs.publish_release == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.version.outputs.release_tag }}
+          ARTIFACT_PATH: ${{ steps.package.outputs.artifact_path }}
+          CHECKSUM_PATH: ${{ steps.checksum.outputs.checksum_path }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $ReleaseExists = $false
+
+          gh release view $env:RELEASE_TAG 2>$null
+
+          if ($LASTEXITCODE -eq 0) {
+              $ReleaseExists = $true
+          }
+
+          if ($ReleaseExists) {
+              Write-Host "Release already exists. Uploading assets."
+
+              gh release upload `
+                $env:RELEASE_TAG `
+                $env:ARTIFACT_PATH `
+                $env:CHECKSUM_PATH `
+                --clobber
+          }
+          else {
+              Write-Host "Creating GitHub Release: $env:RELEASE_TAG"
+
+              gh release create `
+                $env:RELEASE_TAG `
+                $env:ARTIFACT_PATH `
+                $env:CHECKSUM_PATH `
+                --title "GB.Unifi $env:RELEASE_TAG" `
+                --generate-notes `
+                --verify-tag
+          }
+
+          if ($LASTEXITCODE -ne 0) {
+              throw "GitHub Release publication failed."
+          }
+
+      - name: Release Completed
+        run: |
+          Write-Host ''
+          Write-Host 'GB.Unifi release pipeline completed successfully.'
+          Write-Host 'Version : ${{ steps.version.outputs.module_version }}'
+          Write-Host 'Tag     : ${{ steps.version.outputs.release_tag }}'
