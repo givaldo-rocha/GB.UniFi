@@ -1,0 +1,142 @@
+Service,Function,Category,Protocol,PortOrType,TargetRole,AllowedSource,DestinationGroup,Requirement,Notes
+DNS,Name Resolution,Infrastructure,TCP,53,DomainController,GB-ALL-SITES,GB-SERVERS-DC,Mandatory,Required for AD
+DNS,Name Resolution,Infrastructure,UDP,53,DomainController,GB-ALL-SITES,GB-SERVERS-DC,Mandatory,Required for AD
+DNS,Name Resolution,Infrastructure,TCP,53,RDSServer,GB-ALL-SITES,GB-SERVERS-RDS,Mandatory,Required for AD
+DNS,Name Resolution,Infrastructure,UDP,53,RDSServer,GB-ALL-SITES,GB-SERVERS-RDS,Mandatory,Required for AD
+DNS,Name Resolution,Infrastructure,TCP,53,FileServer,GB-ALL-SITES,GB-SERVERS-FILE,Mandatory,Required for AD
+DNS,Name Resolution,Infrastructure,UDP,53,FileServer,GB-ALL-SITES,GB-SERVERS-FILE,Mandatory,Required for AD
+DNS,Name Resolution,Infrastructure,TCP,53,PrintServer,GB-ALL-SITES,GB-SERVERS-PRINT,Mandatory,Required for AD
+DNS,Name Resolution,Infrastructure,UDP,53,PrintServer,GB-ALL-SITES,GB-SERVERS-PRINT,Mandatory,Required for AD
+DNS,Name Resolution,Infrastructure,TCP,53,ApplicationServer,GB-ALL-SITES,GB-SERVERS-APP,Mandatory,Required for AD
+DNS,Name Resolution,Infrastructure,UDP,53,ApplicationServer,GB-ALL-SITES,GB-SERVERS-APP,Mandatory,Required for AD
+Kerberos,Authentication,Authentication,TCP,88,DomainController,GB-ALL-SITES,GB-SERVERS-DC,Mandatory,AD authentication
+Kerberos,Authentication,Authentication,UDP,88,DomainController,GB-ALL-SITES,GB-SERVERS-DC,Mandatory,AD authentication
+Kerberos,Authentication,Authentication,TCP,88,RDSServer,GB-ALL-SITES,GB-SERVERS-RDS,Mandatory,AD authentication
+Kerberos,Authentication,Authentication,UDP,88,RDSServer,GB-ALL-SITES,GB-SERVERS-RDS,Mandatory,AD authentication
+Kerberos,Authentication,Authentication,TCP,88,FileServer,GB-ALL-SITES,GB-SERVERS-FILE,Mandatory,AD authentication
+Kerberos,Authentication,Authentication,UDP,88,FileServer,GB-ALL-SITES,GB-SERVERS-FILE,Mandatory,AD authentication
+Kerberos,Authentication,Authentication,TCP,88,PrintServer,GB-ALL-SITES,GB-SERVERS-PRINT,Mandatory,AD authentication
+Kerberos,Authentication,Authentication,UDP,88,PrintServer,GB-ALL-SITES,GB-SERVERS-PRINT,Mandatory,AD authentication
+Kerberos,Authentication,Authentication,TCP,88,ApplicationServer,GB-ALL-SITES,GB-SERVERS-APP,Mandatory,AD authentication
+Kerberos,Authentication,Authentication,UDP,88,ApplicationServer,GB-ALL-SITES,GB-SERVERS-APP,Mandatory,AD authentication
+NTP,Time Synchronization,Infrastructure,UDP,123,DomainController,GB-ALL-SITES,GB-SERVERS-DC,Mandatory,Kerberos depends on time
+NTP,Time Synchronization,Infrastructure,UDP,123,RDSServer,GB-ALL-SITES,GB-SERVERS-RDS,Mandatory,Kerberos depends on time
+NTP,Time Synchronization,Infrastructure,UDP,123,FileServer,GB-ALL-SITES,GB-SERVERS-FILE,Mandatory,Kerberos depends on time
+NTP,Time Synchronization,Infrastructure,UDP,123,PrintServer,GB-ALL-SITES,GB-SERVERS-PRINT,Mandatory,Kerberos depends on time
+NTP,Time Synchronization,Infrastructure,UDP,123,ApplicationServer,GB-ALL-SITES,GB-SERVERS-APP,Mandatory,Kerberos depends on time
+NetBIOS Name,NBNS,Legacy,UDP,137,DomainController,GB-LAN,GB-SERVERS-DC,Deprecated,Legacy protocol
+NetBIOS Name,NBNS,Legacy,UDP,137,RDSServer,GB-LAN,GB-SERVERS-RDS,Deprecated,Legacy protocol
+NetBIOS Name,NBNS,Legacy,UDP,137,FileServer,GB-LAN,GB-SERVERS-FILE,Deprecated,Legacy protocol
+NetBIOS Name,NBNS,Legacy,UDP,137,PrintServer,GB-LAN,GB-SERVERS-PRINT,Deprecated,Legacy protocol
+NetBIOS Name,NBNS,Legacy,UDP,137,ApplicationServer,GB-LAN,GB-SERVERS-APP,Deprecated,Legacy protocol
+NetBIOS Datagram,Datagram,Legacy,UDP,138,DomainController,GB-LAN,GB-SERVERS-DC,Deprecated,Keep only where strictly required
+NetBIOS Datagram,Datagram,Legacy,UDP,138,RDSServer,GB-LAN,GB-SERVERS-RDS,Deprecated,Keep only where strictly required
+NetBIOS Datagram,Datagram,Legacy,UDP,138,FileServer,GB-LAN,GB-SERVERS-FILE,Deprecated,Keep only where strictly required
+NetBIOS Datagram,Datagram,Legacy,UDP,138,PrintServer,GB-LAN,GB-SERVERS-PRINT,Deprecated,Keep only where strictly required
+NetBIOS Datagram,Datagram,Legacy,UDP,138,ApplicationServer,GB-LAN,GB-SERVERS-APP,Deprecated,Keep only where strictly required
+NetBIOS Session,Legacy SMB,Legacy,TCP,139,DomainController,GB-LAN,GB-SERVERS-DC,Deprecated,Keep only where strictly required
+NetBIOS Session,Legacy SMB,Legacy,TCP,139,RDSServer,GB-LAN,GB-SERVERS-RDS,Deprecated,Keep only where strictly required
+NetBIOS Session,Legacy SMB,Legacy,TCP,139,FileServer,GB-LAN,GB-SERVERS-FILE,Deprecated,Keep only where strictly required
+NetBIOS Session,Legacy SMB,Legacy,TCP,139,PrintServer,GB-LAN,GB-SERVERS-PRINT,Deprecated,Keep only where strictly required
+NetBIOS Session,Legacy SMB,Legacy,TCP,139,ApplicationServer,GB-LAN,GB-SERVERS-APP,Deprecated,Keep only where strictly required
+SNMP,Monitoring,Monitoring,UDP,161,DomainController,GB-MONITORING,GB-SERVERS-DC,Optional,Wazuh/Zabbix/PRTG
+SNMP,Monitoring,Monitoring,UDP,161,RDSServer,GB-MONITORING,GB-SERVERS-RDS,Optional,Wazuh/Zabbix/PRTG
+SNMP,Monitoring,Monitoring,UDP,161,FileServer,GB-MONITORING,GB-SERVERS-FILE,Optional,Wazuh/Zabbix/PRTG
+SNMP,Monitoring,Monitoring,UDP,161,PrintServer,GB-MONITORING,GB-SERVERS-PRINT,Optional,Wazuh/Zabbix/PRTG
+SNMP,Monitoring,Monitoring,UDP,161,ApplicationServer,GB-MONITORING,GB-SERVERS-APP,Optional,Wazuh/Zabbix/PRTG
+SNMP Trap,Alerts,Monitoring,UDP,162,DomainController,GB-MONITORING,GB-SERVERS-DC,Optional,Monitored servers only
+SNMP Trap,Alerts,Monitoring,UDP,162,RDSServer,GB-MONITORING,GB-SERVERS-RDS,Optional,Monitored servers only
+SNMP Trap,Alerts,Monitoring,UDP,162,FileServer,GB-MONITORING,GB-SERVERS-FILE,Optional,Monitored servers only
+SNMP Trap,Alerts,Monitoring,UDP,162,PrintServer,GB-MONITORING,GB-SERVERS-PRINT,Optional,Monitored servers only
+SNMP Trap,Alerts,Monitoring,UDP,162,ApplicationServer,GB-MONITORING,GB-SERVERS-APP,Optional,Monitored servers only
+LDAP,Directory,Directory,TCP,389,DomainController,GB-ALL-SITES,GB-SERVERS-DC,Mandatory,LDAP
+LDAP,Directory,Directory,TCP,389,RDSServer,GB-ALL-SITES,GB-SERVERS-RDS,Mandatory,LDAP
+LDAP,Directory,Directory,TCP,389,FileServer,GB-ALL-SITES,GB-SERVERS-FILE,Mandatory,LDAP
+LDAP,Directory,Directory,TCP,389,PrintServer,GB-ALL-SITES,GB-SERVERS-PRINT,Mandatory,LDAP
+LDAP,Directory,Directory,TCP,389,ApplicationServer,GB-ALL-SITES,GB-SERVERS-APP,Mandatory,LDAP
+CLDAP,Domain Controller Locator,Directory,UDP,389,DomainController,GB-ALL-SITES,GB-SERVERS-DC,Mandatory,Connectionless LDAP
+CLDAP,Domain Controller Locator,Directory,UDP,389,RDSServer,GB-ALL-SITES,GB-SERVERS-RDS,Mandatory,Connectionless LDAP
+CLDAP,Domain Controller Locator,Directory,UDP,389,FileServer,GB-ALL-SITES,GB-SERVERS-FILE,Mandatory,Connectionless LDAP
+CLDAP,Domain Controller Locator,Directory,UDP,389,PrintServer,GB-ALL-SITES,GB-SERVERS-PRINT,Mandatory,Connectionless LDAP
+CLDAP,Domain Controller Locator,Directory,UDP,389,ApplicationServer,GB-ALL-SITES,GB-SERVERS-APP,Mandatory,Connectionless LDAP
+LDAPS,Secure LDAP,Directory,TCP,636,DomainController,GB-ALL-SITES,GB-SERVERS-DC,Recommended,LDAP over TLS
+LDAPS,Secure LDAP,Directory,TCP,636,RDSServer,GB-ALL-SITES,GB-SERVERS-RDS,Recommended,LDAP over TLS
+LDAPS,Secure LDAP,Directory,TCP,636,FileServer,GB-ALL-SITES,GB-SERVERS-FILE,Recommended,LDAP over TLS
+LDAPS,Secure LDAP,Directory,TCP,636,PrintServer,GB-ALL-SITES,GB-SERVERS-PRINT,Recommended,LDAP over TLS
+LDAPS,Secure LDAP,Directory,TCP,636,ApplicationServer,GB-ALL-SITES,GB-SERVERS-APP,Recommended,LDAP over TLS
+SMB,Sharing,FileSharing,TCP,445,DomainController,GB-ALL-SITES,GB-SERVERS-DC,Mandatory,SMB3
+SMB,Sharing,FileSharing,TCP,445,RDSServer,GB-ALL-SITES,GB-SERVERS-RDS,Mandatory,SMB3
+SMB,Sharing,FileSharing,TCP,445,FileServer,GB-ALL-SITES,GB-SERVERS-FILE,Mandatory,SMB3
+SMB,Sharing,FileSharing,TCP,445,PrintServer,GB-ALL-SITES,GB-SERVERS-PRINT,Mandatory,SMB3
+SMB,Sharing,FileSharing,TCP,445,ApplicationServer,GB-ALL-SITES,GB-SERVERS-APP,Mandatory,SMB3
+Kerberos Password Change,Password Change,Authentication,TCP,464,DomainController,GB-ALL-SITES,GB-SERVERS-DC,Mandatory,
+Kerberos Password Change,Password Change,Authentication,UDP,464,DomainController,GB-ALL-SITES,GB-SERVERS-DC,Mandatory,
+Kerberos Password Change,Password Change,Authentication,TCP,464,RDSServer,GB-ALL-SITES,GB-SERVERS-RDS,Mandatory,
+Kerberos Password Change,Password Change,Authentication,UDP,464,RDSServer,GB-ALL-SITES,GB-SERVERS-RDS,Mandatory,
+Kerberos Password Change,Password Change,Authentication,TCP,464,FileServer,GB-ALL-SITES,GB-SERVERS-FILE,Mandatory,
+Kerberos Password Change,Password Change,Authentication,UDP,464,FileServer,GB-ALL-SITES,GB-SERVERS-FILE,Mandatory,
+Kerberos Password Change,Password Change,Authentication,TCP,464,PrintServer,GB-ALL-SITES,GB-SERVERS-PRINT,Mandatory,
+Kerberos Password Change,Password Change,Authentication,UDP,464,PrintServer,GB-ALL-SITES,GB-SERVERS-PRINT,Mandatory,
+Kerberos Password Change,Password Change,Authentication,TCP,464,ApplicationServer,GB-ALL-SITES,GB-SERVERS-APP,Mandatory,
+Kerberos Password Change,Password Change,Authentication,UDP,464,ApplicationServer,GB-ALL-SITES,GB-SERVERS-APP,Mandatory,
+Global Catalog,Global Catalog,Directory,TCP,3268,DomainController,GB-ALL-SITES,GB-SERVERS-DC,Mandatory,
+Global Catalog,Global Catalog,Directory,TCP,3268,RDSServer,GB-ALL-SITES,GB-SERVERS-RDS,Mandatory,
+Global Catalog,Global Catalog,Directory,TCP,3268,FileServer,GB-ALL-SITES,GB-SERVERS-FILE,Mandatory,
+Global Catalog,Global Catalog,Directory,TCP,3268,PrintServer,GB-ALL-SITES,GB-SERVERS-PRINT,Mandatory,
+Global Catalog,Global Catalog,Directory,TCP,3268,ApplicationServer,GB-ALL-SITES,GB-SERVERS-APP,Mandatory,
+Global Catalog SSL,Secure Global Catalog,Directory,TCP,3269,DomainController,GB-ALL-SITES,GB-SERVERS-DC,Mandatory,
+Global Catalog SSL,Secure Global Catalog,Directory,TCP,3269,RDSServer,GB-ALL-SITES,GB-SERVERS-RDS,Mandatory,
+Global Catalog SSL,Secure Global Catalog,Directory,TCP,3269,FileServer,GB-ALL-SITES,GB-SERVERS-FILE,Mandatory,
+Global Catalog SSL,Secure Global Catalog,Directory,TCP,3269,PrintServer,GB-ALL-SITES,GB-SERVERS-PRINT,Mandatory,
+Global Catalog SSL,Secure Global Catalog,Directory,TCP,3269,ApplicationServer,GB-ALL-SITES,GB-SERVERS-APP,Mandatory,
+RPC Endpoint Mapper,RPC Endpoint Mapper,RPC,TCP,135,DomainController,GB-ALL-SITES,GB-SERVERS-DC,Mandatory,
+RPC Endpoint Mapper,RPC Endpoint Mapper,RPC,TCP,135,RDSServer,GB-ALL-SITES,GB-SERVERS-RDS,Mandatory,
+RPC Endpoint Mapper,RPC Endpoint Mapper,RPC,TCP,135,FileServer,GB-ALL-SITES,GB-SERVERS-FILE,Mandatory,
+RPC Endpoint Mapper,RPC Endpoint Mapper,RPC,TCP,135,PrintServer,GB-ALL-SITES,GB-SERVERS-PRINT,Mandatory,
+RPC Endpoint Mapper,RPC Endpoint Mapper,RPC,TCP,135,ApplicationServer,GB-ALL-SITES,GB-SERVERS-APP,Mandatory,
+DFSR Static RPC,DFSR,Replication,TCP,5722,DomainController,GB-ALL-SITES,GB-SERVERS-DC,Conditional,Use only when DFSR static RPC port is configured
+AD Web Services,ADWS,Directory,TCP,9389,DomainController,GB-TI,GB-SERVERS-DC,Mandatory,RSAT
+Dynamic RPC,Restricted RPC,RPC,TCP,5000-5999,DomainController,GB-ALL-SITES,GB-SERVERS-DC,Mandatory,Requires matching Windows RPC port-range configuration
+Dynamic RPC,Restricted RPC,RPC,TCP,7000-7499,RDSServer,GB-ALL-SITES,GB-SERVERS-RDS,Mandatory,Requires matching Windows RPC port-range configuration
+Dynamic RPC,Restricted RPC,RPC,TCP,6000-6499,FileServer,GB-ALL-SITES,GB-SERVERS-FILE,Mandatory,Requires matching Windows RPC port-range configuration
+Dynamic RPC,Restricted RPC,RPC,TCP,6500-6999,PrintServer,GB-ALL-SITES,GB-SERVERS-PRINT,Mandatory,Requires matching Windows RPC port-range configuration
+Dynamic RPC,Restricted RPC,RPC,TCP,7500-7999,ApplicationServer,GB-ALL-SITES,GB-SERVERS-APP,Mandatory,Requires matching Windows RPC port-range configuration
+WinRM HTTP,PowerShell Remoting,Management,TCP,5985,DomainController,GB-TI,GB-SERVERS-DC,Mandatory,
+WinRM HTTP,PowerShell Remoting,Management,TCP,5985,RDSServer,GB-TI,GB-SERVERS-RDS,Mandatory,
+WinRM HTTP,PowerShell Remoting,Management,TCP,5985,FileServer,GB-TI,GB-SERVERS-FILE,Mandatory,
+WinRM HTTP,PowerShell Remoting,Management,TCP,5985,PrintServer,GB-TI,GB-SERVERS-PRINT,Mandatory,
+WinRM HTTP,PowerShell Remoting,Management,TCP,5985,ApplicationServer,GB-TI,GB-SERVERS-APP,Mandatory,
+WinRM HTTPS,PowerShell Remoting,Management,TCP,5986,DomainController,GB-TI,GB-SERVERS-DC,Mandatory,
+WinRM HTTPS,PowerShell Remoting,Management,TCP,5986,RDSServer,GB-TI,GB-SERVERS-RDS,Mandatory,
+WinRM HTTPS,PowerShell Remoting,Management,TCP,5986,FileServer,GB-TI,GB-SERVERS-FILE,Mandatory,
+WinRM HTTPS,PowerShell Remoting,Management,TCP,5986,PrintServer,GB-TI,GB-SERVERS-PRINT,Mandatory,
+WinRM HTTPS,PowerShell Remoting,Management,TCP,5986,ApplicationServer,GB-TI,GB-SERVERS-APP,Mandatory,
+RDP,Terminal Server,RemoteAccess,TCP,3389,DomainController,GB-TI,GB-SERVERS-DC,Mandatory,Administration
+RDP,Terminal Server,RemoteAccess,UDP,3389,DomainController,GB-TI,GB-SERVERS-DC,Mandatory,Administration
+RDP,Terminal Server,RemoteAccess,TCP,3389,RDSServer,GB-TI,GB-SERVERS-RDS,Mandatory,Administration
+RDP,Terminal Server,RemoteAccess,UDP,3389,RDSServer,GB-TI,GB-SERVERS-RDS,Mandatory,Administration
+RDP,Terminal Server,RemoteAccess,TCP,3389,FileServer,GB-TI,GB-SERVERS-FILE,Mandatory,Administration
+RDP,Terminal Server,RemoteAccess,UDP,3389,FileServer,GB-TI,GB-SERVERS-FILE,Mandatory,Administration
+RDP,Terminal Server,RemoteAccess,TCP,3389,PrintServer,GB-TI,GB-SERVERS-PRINT,Mandatory,Administration
+RDP,Terminal Server,RemoteAccess,UDP,3389,PrintServer,GB-TI,GB-SERVERS-PRINT,Mandatory,Administration
+RDP,Terminal Server,RemoteAccess,TCP,3389,ApplicationServer,GB-TI,GB-SERVERS-APP,Mandatory,Administration
+RDP,Terminal Server,RemoteAccess,UDP,3389,ApplicationServer,GB-TI,GB-SERVERS-APP,Mandatory,Administration
+LPD,Printing,Printing,TCP,515,PrintServer,GB-ALL-SITES,GB-SERVERS-PRINT,Optional,Print Server only
+IPP,Printing,Printing,TCP,631,PrintServer,GB-ALL-SITES,GB-SERVERS-PRINT,Optional,Print Server only
+RAW,Printing,Printing,TCP,9100,PrintServer,GB-ALL-SITES,GB-SERVERS-PRINT,Mandatory,Print Server only
+KMS,Activation,Infrastructure,TCP,1688,DomainController,GB-ALL-SITES,GB-SERVERS-KMS,Conditional,
+HTTPS,Administration,Management,TCP,443,DomainController,GB-TI,GB-SERVERS-DC,Mandatory,Web consoles
+HTTPS,Administration,Management,TCP,443,RDSServer,GB-TI,GB-SERVERS-RDS,Mandatory,Web consoles
+HTTPS,Administration,Management,TCP,443,FileServer,GB-TI,GB-SERVERS-FILE,Mandatory,Web consoles
+HTTPS,Administration,Management,TCP,443,PrintServer,GB-TI,GB-SERVERS-PRINT,Mandatory,Web consoles
+HTTPS,Administration,Management,TCP,443,ApplicationServer,GB-TI,GB-SERVERS-APP,Mandatory,Web consoles
+SSH,Administration,Management,TCP,22,DomainController,GB-TI,GB-SERVERS-DC,Optional,Linux/Windows OpenSSH
+SSH,Administration,Management,TCP,22,RDSServer,GB-TI,GB-SERVERS-RDS,Optional,Linux/Windows OpenSSH
+SSH,Administration,Management,TCP,22,FileServer,GB-TI,GB-SERVERS-FILE,Optional,Linux/Windows OpenSSH
+SSH,Administration,Management,TCP,22,PrintServer,GB-TI,GB-SERVERS-PRINT,Optional,Linux/Windows OpenSSH
+SSH,Administration,Management,TCP,22,ApplicationServer,GB-TI,GB-SERVERS-APP,Optional,Linux/Windows OpenSSH
+ICMP,Diagnostics,Diagnostics,ICMP,EchoRequest,DomainController,GB-TI,GB-SERVERS-DC,Recommended,Ping and diagnostics
+ICMP,Diagnostics,Diagnostics,ICMP,EchoRequest,RDSServer,GB-TI,GB-SERVERS-RDS,Recommended,Ping and diagnostics
+ICMP,Diagnostics,Diagnostics,ICMP,EchoRequest,FileServer,GB-TI,GB-SERVERS-FILE,Recommended,Ping and diagnostics
+ICMP,Diagnostics,Diagnostics,ICMP,EchoRequest,PrintServer,GB-TI,GB-SERVERS-PRINT,Recommended,Ping and diagnostics
+ICMP,Diagnostics,Diagnostics,ICMP,EchoRequest,ApplicationServer,GB-TI,GB-SERVERS-APP,Recommended,Ping and diagnostics

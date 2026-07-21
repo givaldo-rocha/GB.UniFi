@@ -1,0 +1,24 @@
+{
+  "$schema": "../../Schemas/PortGroup.schema.json",
+  "schemaVersion": "1.0",
+  "id": "gb-port-group-ad-rpc-dynamic",
+  "name": "GB-PORTS-AD-RPC-DYNAMIC",
+  "description": "Intervalo padrão de portas RPC dinâmicas dos sistemas Windows modernos.",
+  "enabled": true,
+  "type": "PortGroup",
+  "ports": [
+    "49152-65535"
+  ],
+  "metadata": {
+    "managedBy": "GB.Unifi",
+    "owner": "TI Grupo Brandão",
+    "version": "1.0",
+    "category": "ActiveDirectory",
+    "environment": "Corporate",
+    "tags": [
+      "active-directory",
+      "rpc",
+      "dynamic-ports"
+    ]
+  }
+}

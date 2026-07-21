@@ -56,6 +56,7 @@
 function Get-GBFrameworkRoot {
 
     [CmdletBinding()]
+    [OutputType([string])]
     param()
 
     if ($script:GBBootstrap -and $script:GBBootstrap.ModuleRoot) {
@@ -92,6 +93,7 @@ function Get-GBFrameworkRoot {
 function Get-GBEnvironment {
 
     [CmdletBinding()]
+    [OutputType([string])]
     param()
 
     # Future implementation:
@@ -143,6 +145,7 @@ function Get-GBEnvironment {
 function Import-GBJsonFile {
 
     [CmdletBinding()]
+    [OutputType([pscustomobject])]
     param(
 
         [Parameter(Mandatory)]
@@ -238,6 +241,7 @@ Reason
 function Import-GBSettings {
 
     [CmdletBinding()]
+    [OutputType([pscustomobject])]
     param()
 
     $Root = Get-GBFrameworkRoot
@@ -336,6 +340,7 @@ function Import-GBSettings {
 function Import-GBResource {
 
     [CmdletBinding()]
+    [OutputType([pscustomobject])]
     param(
 
         [Parameter(Mandatory)]
@@ -389,13 +394,14 @@ function Import-GBResource {
 function Import-GBProfiles {
 
     [CmdletBinding()]
+    [OutputType([pscustomobject])]
     param()
 
     return Import-GBResource `
         -Category Api `
         -FileName "Profiles.json" `
         -Required
-    
+
 }
 
 <#
@@ -424,6 +430,7 @@ Api Map Object
 function Import-GBApiMap {
 
     [CmdletBinding()]
+    [OutputType([pscustomobject])]
     param(
 
         [Parameter(Mandatory)]
@@ -460,6 +467,7 @@ function Import-GBApiMap {
 function Import-GBResources {
 
     [CmdletBinding()]
+    [OutputType([pscustomobject])]
     param()
 
     return [PSCustomObject]@{
@@ -532,6 +540,7 @@ function Import-GBResources {
 function Merge-GBConfiguration {
 
     [CmdletBinding()]
+    [OutputType([GBConfiguration])]
         param(
 
             [Parameter(Mandatory)]
@@ -607,7 +616,7 @@ function Merge-GBConfiguration {
         $Resources.UniFiErrors
 
     return $Configuration
-    
+
 }
 
 #endregion Configuration Builder
@@ -651,6 +660,7 @@ function Merge-GBConfiguration {
 function Merge-GBHashtable {
 
     [CmdletBinding()]
+    [OutputType([pscustomobject])]
     param(
 
         [Parameter(Mandatory)]
@@ -716,7 +726,7 @@ function Merge-GBHashtable {
         $IsOverrideObject =
             $OverrideValue -is [psobject] -and
             $OverrideValue.PSObject.Properties.Count -gt 0
-        
+
         if ($IsBaseObject -and $IsOverrideObject) {
 
             $Result[$Name] = Merge-GBHashtable `
@@ -762,6 +772,7 @@ function Merge-GBHashtable {
 function Merge-GBSettings {
 
     [CmdletBinding()]
+    [OutputType([GBSettings])]
     param(
 
         [Parameter(Mandatory)]
@@ -820,6 +831,7 @@ function Merge-GBSettings {
 function Initialize-GBConfiguration {
 
     [CmdletBinding()]
+    [OutputType([GBConfiguration])]
     param()
 
     # ------------------------------------------------------------------------
@@ -912,6 +924,9 @@ Profile
 
         $script:GBConfiguration =
             $Configuration
+
+        return $script:GBConfiguration
+
 }
 
 #endregion Configuration Initialization
@@ -945,6 +960,7 @@ Profile
 function Get-GBConfiguration {
 
     [CmdletBinding()]
+    [OutputType([GBConfiguration])]
     param()
 
     if ($null -eq $script:GBConfiguration) {
@@ -986,6 +1002,7 @@ function Get-GBConfiguration {
 function Get-GBSetting {
 
     [CmdletBinding()]
+    [OutputType([object])]
     param(
 
         [Parameter(Mandatory)]
@@ -1023,7 +1040,7 @@ function Get-GBSetting {
 
         if ($Current -is [pscustomobject]) {
 
-            $Property = 
+            $Property =
                 $Current.PSObject.Properties[$Segment]
 
             if ($null -ne $Property) {
@@ -1064,6 +1081,7 @@ function Get-GBSetting {
 function Get-GBApiProfile {
 
     [CmdletBinding()]
+    [OutputType([pscustomobject])]
     param()
 
     return (
@@ -1091,10 +1109,22 @@ function Get-GBApiProfile {
 
 function Reset-GBConfiguration {
 
-    [CmdletBinding()]
+    <#
+        .SYNOPSIS
+            Resets the current configuration instance.
+    #>
+
+    [CmdletBinding(
+        SupportsShouldProcess = $true,
+        ConfirmImpact = 'Medium'
+    )]
     param()
 
-    $script:GBConfiguration = $null
+    if ($PSCmdlet.ShouldProcess('GBConfiguration', 'Reset')) {
+
+        $script:GBConfiguration = $null
+
+    }
 
 }
 
@@ -1125,6 +1155,7 @@ function Reset-GBConfiguration {
 function Test-GBConfiguration {
 
     [CmdletBinding()]
+    [OutputType([bool])]
     param(
 
         [Parameter(Mandatory)]

@@ -1,0 +1,23 @@
+{
+  "$schema": "../../Schemas/PortGroup.schema.json",
+  "schemaVersion": "1.0",
+  "id": "gb-port-group-ad-dns",
+  "name": "GB-PORTS-AD-DNS",
+  "description": "DNS utilizado por clientes, servidores e controladores de domínio.",
+  "enabled": true,
+  "type": "PortGroup",
+  "ports": [
+    "53"
+  ],
+  "metadata": {
+    "managedBy": "GB.Unifi",
+    "owner": "TI Grupo Brandão",
+    "version": "1.0",
+    "category": "ActiveDirectory",
+    "environment": "Corporate",
+    "tags": [
+      "active-directory",
+      "dns"
+    ]
+  }
+}

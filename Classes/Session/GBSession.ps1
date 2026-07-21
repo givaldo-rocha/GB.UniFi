@@ -248,7 +248,7 @@ class GBSession {
         [Microsoft.PowerShell.Commands.WebRequestSession]::new()
 
     $this.Disconnect()
-    
+
     }
 
 

@@ -1,0 +1,9 @@
+@{
+
+    ExcludeRules = @(
+        'PSAvoidUsingWriteHost'
+        'PSUseBOMForUnicodeEncodedFile'
+        'PSUseSingularNouns'
+    )
+
+}

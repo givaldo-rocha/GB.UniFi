@@ -10,7 +10,8 @@
 # Descrição
 # ----------
 #
-# Responsável pela autenticação junto ao Gateway UniFi.
+# Implements the Framework authentication workflow, coordinating the
+# authentication lifecycle through the Communication layer.
 #
 # Esta camada NÃO executa chamadas HTTP diretamente.
 #
@@ -38,6 +39,7 @@
 function Connect-GBAuthentication {
 
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     # ------------------------------------------------------------------------
@@ -77,7 +79,7 @@ function Connect-GBAuthentication {
             -Endpoint $endpoint `
             -Body $body `
             -RawResponse
-            
+
         # --------------------------------------------------------------------
         # Captura CSRF
         # --------------------------------------------------------------------

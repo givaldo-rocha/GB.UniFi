@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grupobrandao.local/schemas/unifi/firewall/port-group.schema.json",
+  "title": "GB.Unifi Port Group",
+  "description": "Schema de validação para grupos de portas do GB.Unifi.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "description",
+    "enabled",
+    "type",
+    "ports",
+    "metadata"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^gb-port-group-[a-z0-9-]+$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^GB-PORTS-[A-Z0-9-]+$",
+      "minLength": 9,
+      "maxLength": 128
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "type": {
+      "const": "PortGroup"
+    },
+    "ports": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^([0-9]{1,5}|[0-9]{1,5}-[0-9]{1,5})$"
+      }
+    },
+    "metadata": {
+      "$ref": "#/$defs/metadata"
+    }
+  },
+  "$defs": {
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "managedBy",
+        "owner",
+        "version",
+        "category",
+        "environment",
+        "tags"
+      ],
+      "properties": {
+        "managedBy": {
+          "const": "GB.Unifi"
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "environment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

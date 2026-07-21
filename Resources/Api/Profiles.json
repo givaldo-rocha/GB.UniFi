@@ -1,0 +1,22 @@
+{
+  "Profiles": [
+    {
+      "Name": "9",
+      "ApiMapFile": "ApiMap.9.json",
+      "NetworkVersionMajor": 9,
+      "Description": "UniFi Network 9 API profile"
+    },
+    {
+      "Name": "10",
+      "ApiMapFile": "ApiMap.10.json",
+      "NetworkVersionMajor": 10,
+      "Description": "UniFi Network 10 API profile"
+    },
+    {
+      "Name": "Legacy",
+      "ApiMapFile": "ApiMap.Legacy.json",
+      "NetworkVersionMajor": 0,
+      "Description": "Legacy UniFi API compatibility profile"
+    }
+  ]
+}
