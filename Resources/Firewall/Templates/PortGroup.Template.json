@@ -1,0 +1,24 @@
+{
+  "$schema": "../Schemas/PortGroup.schema.json",
+  "schemaVersion": "1.0",
+  "id": "gb-port-group-example",
+  "name": "GB-PORTS-EXAMPLE",
+  "description": "Grupo de portas gerenciado pelo GB.Unifi.",
+  "enabled": true,
+  "type": "PortGroup",
+  "ports": [
+    "80",
+    "443",
+    "5000-5100"
+  ],
+  "metadata": {
+    "managedBy": "GB.Unifi",
+    "owner": "TI Grupo Brandão",
+    "version": "1.0",
+    "category": "Example",
+    "environment": "Corporate",
+    "tags": [
+      "example"
+    ]
+  }
+}

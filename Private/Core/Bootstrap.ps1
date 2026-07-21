@@ -626,79 +626,26 @@ function Initialize-GBBootstrap {
     [CmdletBinding()]
     param()
 
-    $LayerResults = [System.Collections.Generic.List[object]]::new()
-
     try {
+
+        # =====================================================================
+        # Runtime State
+        # =====================================================================
+
+        $script:GBBootstrap.Status = 'Initializing'
+        $script:GBBootstrap.LastError = $null
 
         # =====================================================================
         # Banner
         # =====================================================================
 
-        $script:GBBootstrap.Status = "Initializing"
         Show-GBBootstrapBanner
 
         # =====================================================================
-        # Classes
-        # =====================================================================
-
-        foreach ($Layer in @(
-            "Classes\Enums",
-            "Classes\Exceptions",
-            "Classes\Session",
-            "Classes\Configuration"
-            "Classes\Models",
-            "Classes\DTO"
-        )) {
-
-            $Result = Import-GBFolder $Layer
-
-            $LayerResults.Add($Result)
-
-            $script:GBBootstrap.LastLoadedLayer = $Result.LayerName
-
-            $script:GBBootstrap.LoadedLayers += $Result.LayerName
-
-        }
-
-        # =====================================================================
-        # Framework Layers
-        # =====================================================================
-
-        foreach ($Layer in @(
-            "Private\Core",
-            "Private\Internal",
-            "Private\Services",
-            "Private\Providers",
-            "Private\Export"
-        )) {
-
-            $Result = Import-GBFolder $Layer
-
-            $LayerResults.Add($Result)
-
-            $script:GBBootstrap.LastLoadedLayer = $Result.LayerName
-
-            $script:GBBootstrap.LoadedLayers += $Result.LayerName
-
-        }
-
-        # =====================================================================
-        # Public API
-        # =====================================================================
-
-        $PublicLayer = Import-GBFolder "Public"
-
-        $LayerResults.Add($PublicLayer)
-
-        $script:GBBootstrap.LastLoadedLayer = $PublicLayer.LayerName
-
-        $script:GBBootstrap.LoadedLayers += $PublicLayer.LayerName
-
-        Export-GBPublicApi `
-            -PublicLayer $PublicLayer
-
-        # =====================================================================
-        # Validation
+        # Runtime Validation
+        #
+        # Layer loading and public API export are performed directly by
+        # GB.Unifi.psm1 in module script scope.
         # =====================================================================
 
         Test-GBBootstrap
@@ -707,44 +654,66 @@ function Initialize-GBBootstrap {
         # Framework Ready
         # =====================================================================
 
-        $script:GBBootstrap.Status = "Ready"
-
-        # =====================================================================
-        # Statistics
-        # =====================================================================
-
-        Write-GBBootstrapStatistics `
-            -LayerResults $LayerResults
-
-        Write-GBBootstrapMessage `
-            -BlankLine `
-            -Message "GB.Unifi Enterprise Framework initialized successfully."
-
-    }
-    catch {
-
-        $script:GBBootstrap.Status = "Failed"
-
-        $script:GBBootstrap.LastError = $_
-
+        $script:GBBootstrap.Status = 'Ready'
         $script:GBBootstrap.EndTime = Get-Date
 
         $script:GBBootstrap.DurationMs = [Math]::Round(
-
             (
                 $script:GBBootstrap.EndTime -
                 $script:GBBootstrap.StartTime
             ).TotalMilliseconds,
-
             2
-
         )
 
+        # =====================================================================
+        # Runtime Information
+        # =====================================================================
+
+        Write-GBBootstrapMessage `
+            -BlankLine `
+            -Message (
+                'Loaded Layers.......: {0}' -f
+                $script:GBBootstrap.LoadedLayers.Count
+            )
+
+        Write-GBBootstrapMessage `
+            -Message (
+                'Loaded Files........: {0}' -f
+                $script:GBBootstrap.LoadedFiles
+            )
+
+        Write-GBBootstrapMessage `
+            -Message (
+                'Exported Cmdlets....: {0}' -f
+                $script:GBBootstrap.ExportedCmdlets.Count
+            )
+
+        Write-GBBootstrapMessage `
+            -Message (
+                'Initialization......: {0} ms' -f
+                $script:GBBootstrap.DurationMs
+            )
+
+        Write-GBBootstrapMessage `
+            -BlankLine `
+            -Message 'GB.Unifi Enterprise Framework initialized successfully.'
+    }
+    catch {
+
+        $script:GBBootstrap.Status = 'Failed'
+        $script:GBBootstrap.LastError = $_
+        $script:GBBootstrap.EndTime = Get-Date
+
+        $script:GBBootstrap.DurationMs = [Math]::Round(
+            (
+                $script:GBBootstrap.EndTime -
+                $script:GBBootstrap.StartTime
+            ).TotalMilliseconds,
+            2
+        )
 
         throw
-
     }
-
 }
 
 #endregion Framework Bootstrap Orchestrator

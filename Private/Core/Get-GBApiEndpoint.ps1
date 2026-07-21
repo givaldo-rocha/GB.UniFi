@@ -11,7 +11,33 @@ function Initialize-GBApiMap {
         return
     }
 
-    $file = Join-Path $PSScriptRoot "..\..\Resources\ApiMap.json"
+    $fileName = switch ($Session.NetworkVersionMajor) {
+        9 {
+            'ApiMap.9.json'
+        }
+
+        10 {
+            'ApiMap.10.json'
+        }
+
+        default {
+            'ApiMap.Legacy.json'
+        }
+    }
+
+    $file = Join-Path `
+        -Path $script:GBModuleRoot `
+        -ChildPath "Resources\Api\$fileName"
+
+    if (
+        -not (Test-Path -LiteralPath $file -PathType Leaf) -or
+        (Get-Item -LiteralPath $file).Length -eq 0
+    ) {
+        $file = Join-Path `
+            -Path $script:GBModuleRoot `
+            -ChildPath 'Resources\Api\ApiMap.Legacy.json'
+    }
+
     $file = [System.IO.Path]::GetFullPath($file)
 
     if (-not (Test-Path $file)) {

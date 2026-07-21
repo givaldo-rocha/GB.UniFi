@@ -1,0 +1,24 @@
+{
+  "$schema": "../../Schemas/PortGroup.schema.json",
+  "schemaVersion": "1.0",
+  "id": "gb-port-group-ad-rpc-endpoint",
+  "name": "GB-PORTS-AD-RPC-ENDPOINT",
+  "description": "RPC Endpoint Mapper utilizado para descoberta de serviços RPC.",
+  "enabled": true,
+  "type": "PortGroup",
+  "ports": [
+    "135"
+  ],
+  "metadata": {
+    "managedBy": "GB.Unifi",
+    "owner": "TI Grupo Brandão",
+    "version": "1.0",
+    "category": "ActiveDirectory",
+    "environment": "Corporate",
+    "tags": [
+      "active-directory",
+      "rpc",
+      "endpoint-mapper"
+    ]
+  }
+}

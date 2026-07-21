@@ -1,0 +1,24 @@
+{
+  "$schema": "../../Schemas/PortGroup.schema.json",
+  "schemaVersion": "1.0",
+  "id": "gb-port-group-ad-web-services",
+  "name": "GB-PORTS-AD-WEB-SERVICES",
+  "description": "Active Directory Web Services utilizado por ferramentas administrativas e PowerShell.",
+  "enabled": true,
+  "type": "PortGroup",
+  "ports": [
+    "9389"
+  ],
+  "metadata": {
+    "managedBy": "GB.Unifi",
+    "owner": "TI Grupo Brandão",
+    "version": "1.0",
+    "category": "ActiveDirectory",
+    "environment": "Corporate",
+    "tags": [
+      "active-directory",
+      "adws",
+      "management"
+    ]
+  }
+}

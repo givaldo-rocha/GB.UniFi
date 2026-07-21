@@ -1,0 +1,23 @@
+{
+  "$schema": "../Schemas/AddressGroup.schema.json",
+  "schemaVersion": "1.0",
+  "id": "gb-address-group-example",
+  "name": "GB-SERVERS-EXAMPLE",
+  "description": "Grupo de endereços gerenciado pelo GB.Unifi.",
+  "enabled": true,
+  "type": "AddressGroup",
+  "members": [
+    "10.1.0.253",
+    "172.17.0.1"
+  ],
+  "metadata": {
+    "managedBy": "GB.Unifi",
+    "owner": "TI Grupo Brandão",
+    "version": "1.0",
+    "category": "Servers",
+    "environment": "Corporate",
+    "tags": [
+      "example"
+    ]
+  }
+}

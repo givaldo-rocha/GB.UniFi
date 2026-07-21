@@ -1,0 +1,43 @@
+{
+  "$schema": "../Schemas/Rule.schema.json",
+  "schemaVersion": "1.0",
+  "id": "gb-rule-example",
+  "name": "GB-ALLOW-SOURCE-TO-DESTINATION",
+  "description": "Regra de firewall gerenciada pelo GB.Unifi.",
+  "enabled": true,
+  "action": "ACCEPT",
+  "protocol": "TCP_UDP",
+  "direction": "LAN_IN",
+  "source": {
+    "type": "AddressGroup",
+    "value": "GB-SERVERS-SOURCE",
+    "portGroup": null
+  },
+  "destination": {
+    "type": "AddressGroup",
+    "value": "GB-SERVERS-DESTINATION",
+    "portGroup": "GB-PORTS-EXAMPLE"
+  },
+  "logging": true,
+  "state": {
+    "new": true,
+    "established": true,
+    "related": true,
+    "invalid": false
+  },
+  "placement": {
+    "strategy": "After",
+    "referenceRule": null,
+    "priority": 100
+  },
+  "metadata": {
+    "managedBy": "GB.Unifi",
+    "owner": "TI Grupo Brandão",
+    "version": "1.0",
+    "category": "Example",
+    "environment": "Corporate",
+    "tags": [
+      "example"
+    ]
+  }
+}

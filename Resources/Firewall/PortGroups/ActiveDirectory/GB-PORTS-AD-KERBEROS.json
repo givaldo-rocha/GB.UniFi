@@ -1,0 +1,25 @@
+{
+  "$schema": "../../Schemas/PortGroup.schema.json",
+  "schemaVersion": "1.0",
+  "id": "gb-port-group-ad-kerberos",
+  "name": "GB-PORTS-AD-KERBEROS",
+  "description": "Autenticação Kerberos e alteração de senha Kerberos.",
+  "enabled": true,
+  "type": "PortGroup",
+  "ports": [
+    "88",
+    "464"
+  ],
+  "metadata": {
+    "managedBy": "GB.Unifi",
+    "owner": "TI Grupo Brandão",
+    "version": "1.0",
+    "category": "ActiveDirectory",
+    "environment": "Corporate",
+    "tags": [
+      "active-directory",
+      "kerberos",
+      "authentication"
+    ]
+  }
+}

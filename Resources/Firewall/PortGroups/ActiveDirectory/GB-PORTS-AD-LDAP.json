@@ -1,0 +1,25 @@
+{
+  "$schema": "../../Schemas/PortGroup.schema.json",
+  "schemaVersion": "1.0",
+  "id": "gb-port-group-ad-ldap",
+  "name": "GB-PORTS-AD-LDAP",
+  "description": "LDAP e LDAPS utilizados pelos serviços de diretório.",
+  "enabled": true,
+  "type": "PortGroup",
+  "ports": [
+    "389",
+    "636"
+  ],
+  "metadata": {
+    "managedBy": "GB.Unifi",
+    "owner": "TI Grupo Brandão",
+    "version": "1.0",
+    "category": "ActiveDirectory",
+    "environment": "Corporate",
+    "tags": [
+      "active-directory",
+      "ldap",
+      "ldaps"
+    ]
+  }
+}
