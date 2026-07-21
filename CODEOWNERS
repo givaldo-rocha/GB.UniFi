@@ -1,0 +1,14 @@
+# ============================================================================
+# GB.Unifi - CODEOWNERS
+# ============================================================================
+
+# Default owner
+* @givaldo-rocha
+
+# Future ownership examples
+#
+# /Private/Core/        @infra-team
+# /Private/Providers/   @network-team
+# /Resources/           @infra-team
+# /Tests/               @qa-team
+# /Docs/                @documentation-team

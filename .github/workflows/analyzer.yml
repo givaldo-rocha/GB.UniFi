@@ -1,0 +1,173 @@
+name: PowerShell Static Analysis
+
+on:
+  push:
+    branches:
+      - develop
+      - main
+      - "feature/**"
+      - "release/**"
+
+    paths:
+      - "**/*.ps1"
+      - "**/*.psm1"
+      - "**/*.psd1"
+      - ".github/workflows/analyzer.yml"
+
+  pull_request:
+    branches:
+      - develop
+      - main
+
+    paths:
+      - "**/*.ps1"
+      - "**/*.psm1"
+      - "**/*.psd1"
+      - ".github/workflows/analyzer.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: analyzer-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze PowerShell Code
+    runs-on: windows-latest
+
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Display PowerShell Environment
+        run: |
+          Write-Host "PowerShell environment:"
+          $PSVersionTable | Format-Table -AutoSize
+
+      - name: Install PSScriptAnalyzer
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          Set-PSRepository `
+            -Name PSGallery `
+            -InstallationPolicy Trusted
+
+          Install-Module `
+            -Name PSScriptAnalyzer `
+            -Scope CurrentUser `
+            -Force `
+            -AllowClobber `
+            -ErrorAction Stop
+
+          Import-Module `
+            -Name PSScriptAnalyzer `
+            -Force `
+            -ErrorAction Stop
+
+          $AnalyzerModule = Get-Module `
+            -Name PSScriptAnalyzer
+
+          Write-Host "Installed PSScriptAnalyzer version:"
+          $AnalyzerModule.Version
+
+      - name: Run PSScriptAnalyzer
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          Import-Module `
+            -Name PSScriptAnalyzer `
+            -Force `
+            -ErrorAction Stop
+
+          $ExcludedDirectories = @(
+              '.git'
+              '.github'
+              'Logs'
+              'Reports'
+              'Artifacts'
+              'Build'
+              'Output'
+          )
+
+          $PowerShellFiles = Get-ChildItem `
+              -Path $PWD `
+              -Recurse `
+              -File `
+              -Include '*.ps1', '*.psm1', '*.psd1' |
+          Where-Object {
+              $FilePath = $_.FullName
+
+              -not (
+                  $ExcludedDirectories |
+                  Where-Object {
+                      $FilePath -match "[\\/]" +
+                          [regex]::Escape($_) +
+                          "([\\/]|$)"
+                  }
+              )
+          }
+
+          if (-not $PowerShellFiles) {
+              throw 'No PowerShell files were found for analysis.'
+          }
+
+          Write-Host "PowerShell files found: $($PowerShellFiles.Count)"
+
+          $Results = foreach ($File in $PowerShellFiles) {
+              Invoke-ScriptAnalyzer `
+                -Path $File.FullName `
+                -Severity Warning, Error
+          }
+
+          if (-not $Results) {
+              Write-Host 'PSScriptAnalyzer completed without warnings or errors.'
+              exit 0
+          }
+
+          $Results |
+              Sort-Object `
+                  ScriptName,
+                  Line,
+                  Column |
+              Format-Table `
+                  Severity,
+                  RuleName,
+                  ScriptName,
+                  Line,
+                  Column,
+                  Message `
+                  -AutoSize `
+                  -Wrap
+
+          $ErrorResults = @(
+              $Results |
+              Where-Object Severity -EQ 'Error'
+          )
+
+          $WarningResults = @(
+              $Results |
+              Where-Object Severity -EQ 'Warning'
+          )
+
+          Write-Host ''
+          Write-Host "Errors   : $($ErrorResults.Count)"
+          Write-Host "Warnings : $($WarningResults.Count)"
+
+          if ($ErrorResults.Count -gt 0) {
+              throw "PSScriptAnalyzer detected $($ErrorResults.Count) error(s)."
+          }
+
+          if ($WarningResults.Count -gt 0) {
+              throw "PSScriptAnalyzer detected $($WarningResults.Count) warning(s)."
+          }
+
+      - name: Static Analysis Completed
+        run: |
+          Write-Host ''
+          Write-Host 'GB.Unifi static analysis completed successfully.'

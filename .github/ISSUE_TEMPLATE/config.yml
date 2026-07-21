@@ -1,0 +1,10 @@
+blank_issues_enabled: false
+
+contact_links:
+  - name: Internal Support
+    url: mailto:ti.automation@grupobrandao.com.br
+    about: Contact the Grupo Brandão Infrastructure Team for internal support.
+
+  - name: Security Report
+    url: mailto:ti.automation@grupobrandao.com.br
+    about: Report security vulnerabilities privately. Do not publish sensitive information in GitHub Issues.

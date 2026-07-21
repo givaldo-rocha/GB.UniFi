@@ -1,0 +1,167 @@
+name: Internal Task
+description: Register an implementation, maintenance, documentation, or project task.
+title: "[TASK] "
+labels:
+  - task
+  - "priority:medium"
+assignees:
+  - givaldo-rocha
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for planned internal work such as implementation tasks,
+        refactoring, documentation, testing, validation, or repository maintenance.
+
+  - type: input
+    id: task_summary
+    attributes:
+      label: Task Summary
+      description: Provide a concise and actionable task title.
+      placeholder: "Example: Complete Resources/Api/ApiMap.10.json."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Architecture
+        - Core
+        - API
+        - Provider
+        - Builder
+        - Resource
+        - Firewall
+        - Network
+        - Routing
+        - VPN
+        - Discovery
+        - Reporting
+        - Validation
+        - Testing
+        - Documentation
+        - Build
+        - CI/CD
+        - Repository Governance
+        - Maintenance
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: milestone
+    attributes:
+      label: Milestone
+      description: Inform the target milestone.
+      placeholder: "Example: M2 - API Discovery Engine"
+    validations:
+      required: true
+
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective
+      description: Describe the purpose and expected result of this task.
+      placeholder: |
+        Populate ApiMap.10.json with the endpoints required by the initial
+        discovery commands.
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Describe what is included in this task.
+      placeholder: |
+        - System information endpoint
+        - UniFi OS version endpoint
+        - Network application version endpoint
+        - Site discovery endpoint
+    validations:
+      required: true
+
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of Scope
+      description: Describe what is explicitly excluded from this task.
+      placeholder: |
+        - Firewall automation
+        - Configuration changes
+        - VPN management
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance Criteria
+      description: List objective criteria that must be satisfied.
+      placeholder: |
+        - [ ] ApiMap.10.json is valid JSON.
+        - [ ] Schema validation succeeds.
+        - [ ] Required endpoints are documented.
+        - [ ] Automated tests pass.
+        - [ ] No production configuration is modified.
+    validations:
+      required: true
+
+  - type: textarea
+    id: implementation_notes
+    attributes:
+      label: Implementation Notes
+      description: Include technical details, constraints, paths, or dependencies.
+
+  - type: textarea
+    id: affected_files
+    attributes:
+      label: Expected Files or Components
+      description: List the main files or directories expected to change.
+      placeholder: |
+        Resources/Api/ApiMap.10.json
+        Private/Core/ApiProfile.ps1
+        Tests/Api/
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - High
+        - Medium
+        - Low
+    validations:
+      required: true
+
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Implementation Risk
+      options:
+        - Low
+        - Medium
+        - High
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: completion_requirements
+    attributes:
+      label: Completion Requirements
+      options:
+        - label: Code follows the GB.Unifi coding standards.
+        - label: Tests will be added or updated when applicable.
+        - label: Documentation will be updated when applicable.
+        - label: No credentials or sensitive information will be committed.
+
+  - type: checkboxes
+    id: validation
+    attributes:
+      label: Validation
+      options:
+        - label: This task has a clear and testable objective.
+          required: true
+        - label: This task does not duplicate an existing Issue.
+          required: true

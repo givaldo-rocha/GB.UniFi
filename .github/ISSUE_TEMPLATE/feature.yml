@@ -1,0 +1,158 @@
+name: Feature Request
+description: Propose a new feature or improvement for GB.Unifi.
+title: "[FEATURE] "
+labels:
+  - enhancement
+  - "priority:medium"
+assignees:
+  - givaldo-rocha
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to propose new capabilities, architectural improvements,
+        providers, automation workflows, reports, or public commands.
+
+  - type: input
+    id: title
+    attributes:
+      label: Feature Summary
+      description: Provide a concise description of the proposed feature.
+      placeholder: "Example: Implement automatic UniFi Network version detection."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Functional Area
+      description: Select the primary area affected by this proposal.
+      options:
+        - Core
+        - Authentication
+        - HTTP Client
+        - API Discovery
+        - Resource Engine
+        - Provider
+        - Firewall
+        - Network
+        - Routing
+        - VPN
+        - Users
+        - Inventory
+        - Validation
+        - Reporting
+        - Testing
+        - Documentation
+        - Build or CI
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: feature_type
+    attributes:
+      label: Feature Type
+      options:
+        - New public command
+        - New private function
+        - New provider
+        - API integration
+        - Automation workflow
+        - Validation rule
+        - Report
+        - Performance improvement
+        - Security improvement
+        - Documentation improvement
+        - Refactoring
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: Describe the operational or technical problem this feature should solve.
+      placeholder: |
+        The module currently requires a manually selected API profile.
+        This creates operational risk when gateways use different UniFi Network versions.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed_solution
+    attributes:
+      label: Proposed Solution
+      description: Describe the expected implementation or behavior.
+      placeholder: |
+        Query the gateway version during connection and automatically load
+        the matching API map from Resources/Api.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_usage
+    attributes:
+      label: Expected Usage
+      description: Show how the feature should be used.
+      render: powershell
+      placeholder: |
+        Connect-GBUniFi -Server "gateway.example.local" -Credential $Credential
+        Get-GBSystem
+
+  - type: textarea
+    id: expected_output
+    attributes:
+      label: Expected Output
+      description: Describe or demonstrate the expected output.
+      placeholder: |
+        Gateway           : GB-EFG01
+        UniFiOSVersion    : 5.1.19
+        NetworkVersion    : 10.5.54
+        ApiProfile        : ApiMap.10.json
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Describe alternative approaches that were evaluated.
+
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies
+      description: List functions, APIs, resources, milestones, or external systems required.
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Suggested Priority
+      options:
+        - High
+        - Medium
+        - Low
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: compatibility
+    attributes:
+      label: Compatibility
+      options:
+        - label: The proposal should preserve backward compatibility.
+        - label: The proposal may introduce a breaking change.
+        - label: The proposal requires a new API endpoint.
+        - label: The proposal requires documentation updates.
+        - label: The proposal requires new automated tests.
+
+  - type: checkboxes
+    id: validation
+    attributes:
+      label: Validation
+      options:
+        - label: I searched existing Issues and did not find an equivalent request.
+          required: true
+        - label: The request is aligned with the GB.Unifi project scope.
+          required: true
