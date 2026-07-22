@@ -2,7 +2,7 @@
 
 <p align="center">
 
-# Enterprise Automation Platform for UniFi Infrastructure
+# Enterprise Automation Platform for Infrastructure of GB Network
 
 PowerShell framework for discovery, inventory, validation and automation of enterprise UniFi environments.
 
